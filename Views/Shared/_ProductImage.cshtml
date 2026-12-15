@@ -1,0 +1,12 @@
+@model Product
+@* Картинка товара; если её нет — цветная заглушка с первой буквой названия *@
+@if (!string.IsNullOrEmpty(Model.ImageUrl))
+{
+    <div class="thumb"><img src="@Model.ImageUrl" alt="@Model.Name" loading="lazy" /></div>
+}
+else
+{
+    <div class="thumb thumb-ph" style="--h:@Fmt.Hue(Model.Id)">
+        <span>@(Model.Name.Length > 0 ? Model.Name.Substring(0, 1).ToUpper() : "?")</span>
+    </div>
+}

@@ -1,0 +1,67 @@
+@model Order
+@{
+    ViewData["Title"] = $"Заказ №{Model.Id}";
+}
+<div class="page-head">
+    <h1>Заказ №@(Model.Id) <span class="badge @Fmt.StatusCss(Model.Status)">@Fmt.Status(Model.Status)</span></h1>
+    <a asp-action="Index" class="btn btn-ghost btn-sm">← Все заказы</a>
+</div>
+
+<div class="two-col">
+    <div class="table-wrap card">
+        <table class="table">
+            <thead><tr><th>Товар</th><th>Цена</th><th>Кол-во</th><th>Сумма</th></tr></thead>
+            <tbody>
+                @foreach (var i in Model.Items)
+                {
+                    <tr>
+                        <td>@i.ProductName @if (i.ProductId == null) { <span class="muted small">(товар удалён)</span> }</td>
+                        <td>@Fmt.Price(i.Price)</td>
+                        <td>@i.Quantity</td>
+                        <td>@Fmt.Price(i.Price * i.Quantity)</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot><tr><td colspan="3">Итого</td><td><strong>@Fmt.Price(Model.Total)</strong></td></tr></tfoot>
+        </table>
+    </div>
+
+    <aside class="card side-info">
+        <h4>Покупатель</h4>
+        <dl>
+            <dt>Имя</dt><dd>@Model.User?.FullName</dd>
+            <dt>Email</dt>
+            <dd>
+                @if (Model.User != null)
+                {
+                    <a asp-controller="Users" asp-action="Edit" asp-route-id="@Model.UserId">@Model.User.Email</a>
+                }
+            </dd>
+            <dt>Телефон</dt><dd>@Model.Phone</dd>
+            <dt>Адрес</dt><dd>@Model.Address</dd>
+            <dt>Дата</dt><dd>@Fmt.Date(Model.CreatedAt)</dd>
+            @if (!string.IsNullOrWhiteSpace(Model.Comment))
+            {
+                <dt>Комментарий</dt><dd>@Model.Comment</dd>
+            }
+        </dl>
+
+        <form method="post" asp-action="SetStatus" asp-route-id="@Model.Id" class="form">
+            <label>Статус заказа</label>
+            <select name="status">
+                @foreach (var s in Enum.GetValues<OrderStatus>())
+                {
+                    if (s == Model.Status)
+                    {
+                        <option value="@s" selected>@Fmt.Status(s)</option>
+                    }
+                    else
+                    {
+                        <option value="@s">@Fmt.Status(s)</option>
+                    }
+                }
+            </select>
+            <button type="submit" class="btn btn-block">Изменить статус</button>
+        </form>
+    </aside>
+</div>

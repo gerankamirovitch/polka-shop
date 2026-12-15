@@ -1,0 +1,48 @@
+@model ProfileViewModel
+@{
+    ViewData["Title"] = "Профиль";
+}
+<div class="page-head">
+    <h1>Мой профиль</h1>
+    <a asp-action="ChangePassword" class="btn btn-ghost">Сменить пароль</a>
+</div>
+
+<div class="two-col">
+    <form method="post" asp-action="Profile" class="card form">
+        <div asp-validation-summary="ModelOnly" class="validation"></div>
+
+        <label asp-for="Email"></label>
+        <input value="@Model.Email" disabled />
+        <input type="hidden" asp-for="Email" />
+
+        <label asp-for="FullName"></label>
+        <input asp-for="FullName" />
+        <span asp-validation-for="FullName" class="field-error"></span>
+
+        <label asp-for="PhoneNumber"></label>
+        <input asp-for="PhoneNumber" type="tel" />
+        <span asp-validation-for="PhoneNumber" class="field-error"></span>
+
+        <label asp-for="Address"></label>
+        <textarea asp-for="Address" rows="3" placeholder="Город, улица, дом, квартира"></textarea>
+        <span asp-validation-for="Address" class="field-error"></span>
+
+        <button type="submit" class="btn">Сохранить</button>
+    </form>
+
+    <div class="card side-info">
+        <h4>Аккаунт</h4>
+        <dl>
+            <dt>Роли</dt>
+            <dd>
+                @foreach (var r in Model.Roles)
+                {
+                    <span class="badge @(r == Roles.Admin ? "badge-admin" : "badge-user")">@(r == Roles.Admin ? "Администратор" : "Покупатель")</span>
+                }
+            </dd>
+            <dt>Дата регистрации</dt>
+            <dd>@Fmt.Date(Model.RegisteredAt)</dd>
+        </dl>
+        <a asp-controller="Orders" asp-action="Index">Мои заказы →</a>
+    </div>
+</div>

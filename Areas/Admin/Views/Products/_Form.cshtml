@@ -1,0 +1,52 @@
+@model ProductEditViewModel
+<div asp-validation-summary="ModelOnly" class="validation"></div>
+<input type="hidden" asp-for="Id" />
+
+<div class="two-col">
+    <div class="card form">
+        <label asp-for="Name"></label>
+        <input asp-for="Name" />
+        <span asp-validation-for="Name" class="field-error"></span>
+
+        <label asp-for="Description"></label>
+        <textarea asp-for="Description" rows="6"></textarea>
+        <span asp-validation-for="Description" class="field-error"></span>
+
+        <div class="row-2">
+            <div>
+                <label asp-for="Price"></label>
+                <input asp-for="Price" type="number" step="0.01" min="0.01" />
+                <span asp-validation-for="Price" class="field-error"></span>
+            </div>
+            <div>
+                <label asp-for="Stock"></label>
+                <input asp-for="Stock" type="number" min="0" />
+                <span asp-validation-for="Stock" class="field-error"></span>
+            </div>
+        </div>
+
+        <label asp-for="CategoryId"></label>
+        <select asp-for="CategoryId" asp-items="ViewBag.Categories">
+            <option value="">— без категории —</option>
+        </select>
+
+        <label class="check"><input asp-for="IsActive" /> Показывать на витрине</label>
+    </div>
+
+    <div class="card form">
+        <h4>Изображение</h4>
+        @if (!string.IsNullOrEmpty(Model.ImageUrl))
+        {
+            <img src="@Model.ImageUrl" alt="" class="preview" />
+            <label class="check"><input asp-for="RemoveImage" /> Удалить изображение</label>
+        }
+
+        <label asp-for="ImageFile"></label>
+        <input asp-for="ImageFile" type="file" accept="image/*" />
+        <span asp-validation-for="ImageFile" class="field-error"></span>
+
+        <label asp-for="ImageUrl"></label>
+        <input asp-for="ImageUrl" placeholder="https://…" />
+        <p class="hint">Можно загрузить файл (jpg/png/webp, до 5 МБ) или указать ссылку. Без картинки будет показана цветная заглушка.</p>
+    </div>
+</div>

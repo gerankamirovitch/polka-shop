@@ -1,0 +1,59 @@
+@model CartViewModel
+@{
+    ViewData["Title"] = "Корзина";
+}
+<div class="page-head">
+    <h1>Корзина</h1>
+    @if (Model.Lines.Count > 0)
+    {
+        <form method="post" asp-action="Clear">
+            <button type="submit" class="btn btn-ghost btn-sm">Очистить</button>
+        </form>
+    }
+</div>
+
+@if (Model.Lines.Count == 0)
+{
+    <div class="empty card">
+        <p>В корзине пока пусто.</p>
+        <a asp-controller="Home" asp-action="Index" class="btn">Перейти в каталог</a>
+    </div>
+}
+else
+{
+    <div class="two-col">
+        <div class="cart-list">
+            @foreach (var line in Model.Lines)
+            {
+                <div class="cart-row card">
+                    <a asp-controller="Home" asp-action="Details" asp-route-id="@line.Product.Id" class="cart-img">
+                        <partial name="_ProductImage" model="line.Product" />
+                    </a>
+                    <div class="cart-info">
+                        <a asp-controller="Home" asp-action="Details" asp-route-id="@line.Product.Id" class="cart-name">@line.Product.Name</a>
+                        <span class="muted small">@Fmt.Price(line.Product.Price) за шт. · на складе @line.Product.Stock</span>
+                    </div>
+                    <form method="post" asp-action="Update" asp-route-id="@line.Product.Id" class="qty-form">
+                        <input type="number" name="quantity" value="@line.Quantity" min="0" max="@line.Product.Stock" onchange="this.form.submit()" />
+                    </form>
+                    <strong class="cart-sum">@Fmt.Price(line.Sum)</strong>
+                    <form method="post" asp-action="Remove" asp-route-id="@line.Product.Id">
+                        <button type="submit" class="icon-btn" title="Удалить">✕</button>
+                    </form>
+                </div>
+            }
+        </div>
+
+        <aside class="card summary">
+            <h4>Итого</h4>
+            <div class="summary-row"><span>Товаров</span><span>@Model.Count шт.</span></div>
+            <div class="summary-row"><span>Доставка</span><span>бесплатно</span></div>
+            <div class="summary-total"><span>К оплате</span><span>@Fmt.Price(Model.Total)</span></div>
+            <a asp-action="Checkout" class="btn btn-block">Оформить заказ</a>
+            @if (!User.Identity!.IsAuthenticated)
+            {
+                <p class="hint">Для оформления потребуется войти в аккаунт.</p>
+            }
+        </aside>
+    </div>
+}

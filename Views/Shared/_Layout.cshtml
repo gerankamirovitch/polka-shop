@@ -1,0 +1,76 @@
+@inject SignInManager<AppUser> SignInManager
+@{
+    var signedIn = SignInManager.IsSignedIn(User);
+    var isAdmin = User.IsInRole(Roles.Admin);
+    var cartCount = Cart.Count(Context.Session);
+    var area = ViewContext.RouteData.Values["area"]?.ToString();
+    var userName = User.Identity?.Name;
+    var searchQ = Context.Request.Query["q"].ToString();
+}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@(ViewData["Title"] is string t ? t + " — " : "")Полка</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="@(area == "Admin" ? "is-admin" : "")">
+    <header class="topbar">
+        <div class="container topbar-inner">
+            <a class="logo" asp-area="" asp-controller="Home" asp-action="Index">
+                <span class="logo-mark">П</span><span>Полка</span>
+            </a>
+
+            <form class="search" method="get" asp-area="" asp-controller="Home" asp-action="Index">
+                <input type="search" name="q" placeholder="Найти товар…" value="@searchQ" />
+            </form>
+
+            <nav class="nav">
+                <a asp-area="" asp-controller="Home" asp-action="Index">Каталог</a>
+                <a asp-area="" asp-controller="Cart" asp-action="Index" class="cart-link">
+                    Корзина @if (cartCount > 0) { <span class="pill">@cartCount</span> }
+                </a>
+                @if (signedIn)
+                {
+                    <a asp-area="" asp-controller="Orders" asp-action="Index">Мои заказы</a>
+                    @if (isAdmin)
+                    {
+                        <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="nav-admin">Админ-панель</a>
+                    }
+                    <div class="dropdown">
+                        <button type="button" class="user-btn">@userName ▾</button>
+                        <div class="dropdown-menu">
+                            <a asp-area="" asp-controller="Account" asp-action="Profile">Профиль</a>
+                            <a asp-area="" asp-controller="Account" asp-action="ChangePassword">Сменить пароль</a>
+                            <form method="post" asp-area="" asp-controller="Account" asp-action="Logout">
+                                <button type="submit">Выйти</button>
+                            </form>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <a asp-area="" asp-controller="Account" asp-action="Login">Войти</a>
+                    <a asp-area="" asp-controller="Account" asp-action="Register" class="btn btn-sm">Регистрация</a>
+                }
+            </nav>
+        </div>
+    </header>
+
+    <main class="container main">
+        <partial name="_Alerts" />
+        @RenderBody()
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <span>© @DateTime.Now.Year «Полка» — учебный интернет-магазин на ASP.NET Core</span>
+            <span class="muted">MVC · Identity · EF Core · SQLite</span>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,59 @@
+@model Product
+@{
+    ViewData["Title"] = Model.Name;
+    var similar = ViewBag.Similar as List<Product> ?? new();
+}
+
+<nav class="crumbs">
+    <a asp-action="Index">Каталог</a>
+    @if (Model.Category != null)
+    {
+        <span>/</span><a asp-action="Index" asp-route-categoryId="@Model.CategoryId">@Model.Category.Name</a>
+    }
+    <span>/</span><span>@Model.Name</span>
+</nav>
+
+<div class="details">
+    <div class="details-img">
+        <partial name="_ProductImage" model="Model" />
+    </div>
+    <div class="details-info">
+        @if (Model.Category != null) { <span class="eyebrow">@Model.Category.Name</span> }
+        <h1>@Model.Name</h1>
+        @if (!Model.IsActive) { <p class="badge badge-off">Скрыт с витрины</p> }
+        <div class="details-price">@Fmt.Price(Model.Price)</div>
+        <p class="@(Model.Stock > 0 ? "stock-ok" : "stock-no")">
+            @(Model.Stock > 0 ? $"В наличии: {Model.Stock} шт." : "Нет в наличии")
+        </p>
+
+        @if (Model.Stock > 0 && Model.IsActive)
+        {
+            <form method="post" asp-controller="Cart" asp-action="Add" asp-route-id="@Model.Id" class="add-form">
+                <input type="number" name="quantity" value="1" min="1" max="@Model.Stock" />
+                <button type="submit" class="btn">Добавить в корзину</button>
+            </form>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(Model.Description))
+        {
+            <h4>Описание</h4>
+            <p class="desc">@Model.Description</p>
+        }
+
+        @if (User.IsInRole(Roles.Admin))
+        {
+            <a asp-area="Admin" asp-controller="Products" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-ghost btn-sm">Редактировать товар</a>
+        }
+    </div>
+</div>
+
+@if (similar.Count > 0)
+{
+    <h2 class="section-title">Похожие товары</h2>
+    <div class="grid grid-4">
+        @foreach (var p in similar)
+        {
+            <partial name="_ProductCard" model="p" />
+        }
+    </div>
+}

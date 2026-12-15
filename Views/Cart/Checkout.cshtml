@@ -1,0 +1,38 @@
+@model CheckoutViewModel
+@{
+    ViewData["Title"] = "Оформление заказа";
+}
+<div class="page-head">
+    <h1>Оформление заказа</h1>
+    <a asp-action="Index" class="btn btn-ghost btn-sm">← Вернуться в корзину</a>
+</div>
+
+<div class="two-col">
+    <form method="post" asp-action="Checkout" class="card form">
+        <div asp-validation-summary="ModelOnly" class="validation"></div>
+
+        <label asp-for="Address"></label>
+        <textarea asp-for="Address" rows="3" placeholder="Город, улица, дом, квартира"></textarea>
+        <span asp-validation-for="Address" class="field-error"></span>
+
+        <label asp-for="Phone"></label>
+        <input asp-for="Phone" type="tel" placeholder="+7 900 000-00-00" />
+        <span asp-validation-for="Phone" class="field-error"></span>
+
+        <label asp-for="Comment"></label>
+        <textarea asp-for="Comment" rows="2" placeholder="Например, удобное время доставки"></textarea>
+        <span asp-validation-for="Comment" class="field-error"></span>
+
+        <p class="hint">Оплата при получении — наличными или картой курьеру.</p>
+        <button type="submit" class="btn">Подтвердить заказ на @Fmt.Price(Model.Cart.Total)</button>
+    </form>
+
+    <aside class="card summary">
+        <h4>Ваш заказ</h4>
+        @foreach (var l in Model.Cart.Lines)
+        {
+            <div class="summary-row"><span>@l.Product.Name × @l.Quantity</span><span>@Fmt.Price(l.Sum)</span></div>
+        }
+        <div class="summary-total"><span>Итого</span><span>@Fmt.Price(Model.Cart.Total)</span></div>
+    </aside>
+</div>

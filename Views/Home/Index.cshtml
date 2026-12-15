@@ -1,0 +1,97 @@
+@model ShowcaseViewModel
+@{
+    ViewData["Title"] = "Каталог";
+    var currentCat = Model.Categories.FirstOrDefault(c => c.Id == Model.CategoryId);
+    var sorts = new (string, string)[]
+    {
+        ("new", "Сначала новые"), ("cheap", "Сначала дешёвые"),
+        ("expensive", "Сначала дорогие"), ("name", "По названию")
+    };
+}
+
+@if (string.IsNullOrEmpty(Model.Q) && Model.CategoryId == null && Model.Page == 1)
+{
+    <section class="hero">
+        <div>
+            <span class="eyebrow">Новая коллекция</span>
+            <h1>Вещи, которые хочется оставить на полке надолго</h1>
+            <p class="muted">Электроника, книги, товары для дома и спорта. Доставка по всей России.</p>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+            <img src="~/images/products/wireless-headphones.jpg" alt="" />
+            <img src="~/images/products/master-and-margarita.jpg" alt="" />
+            <img src="~/images/products/french-press.jpg" alt="" />
+            <img src="~/images/products/yoga-mat.jpg" alt="" />
+        </div>
+    </section>
+}
+
+<div class="catalog">
+    <aside class="filters">
+        <h4>Категории</h4>
+        <a class="filter-link @(Model.CategoryId == null ? "active" : "")"
+           asp-action="Index" asp-route-q="@Model.Q" asp-route-sort="@Model.Sort">Все товары</a>
+        @foreach (var c in Model.Categories)
+        {
+            <a class="filter-link @(Model.CategoryId == c.Id ? "active" : "")"
+               asp-action="Index" asp-route-categoryId="@c.Id" asp-route-q="@Model.Q" asp-route-sort="@Model.Sort">@c.Name</a>
+        }
+    </aside>
+
+    <section>
+        <div class="catalog-head">
+            <div>
+                <h2>@(currentCat?.Name ?? "Все товары")</h2>
+                <span class="muted small">
+                    @if (!string.IsNullOrEmpty(Model.Q)) { <text>По запросу «@Model.Q» · </text> }
+                    найдено: @Model.TotalCount
+                </span>
+            </div>
+            <form method="get" asp-action="Index" class="sort-form">
+                <input type="hidden" name="q" value="@Model.Q" />
+                <input type="hidden" name="categoryId" value="@Model.CategoryId" />
+                <select name="sort" onchange="this.form.submit()">
+                    @foreach (var (value, label) in sorts)
+                    {
+                        if (value == Model.Sort)
+                        {
+                            <option value="@value" selected>@label</option>
+                        }
+                        else
+                        {
+                            <option value="@value">@label</option>
+                        }
+                    }
+                </select>
+            </form>
+        </div>
+
+        @if (Model.Products.Count == 0)
+        {
+            <div class="empty">
+                <p>Ничего не найдено.</p>
+                <a asp-action="Index" class="btn btn-ghost">Сбросить фильтры</a>
+            </div>
+        }
+        else
+        {
+            <div class="grid">
+                @foreach (var p in Model.Products)
+                {
+                    <partial name="_ProductCard" model="p" />
+                }
+            </div>
+        }
+
+        @if (Model.TotalPages > 1)
+        {
+            <nav class="pager">
+                @for (var i = 1; i <= Model.TotalPages; i++)
+                {
+                    <a class="@(i == Model.Page ? "active" : "")" asp-action="Index"
+                       asp-route-page="@i" asp-route-q="@Model.Q" asp-route-categoryId="@Model.CategoryId" asp-route-sort="@Model.Sort">@i</a>
+                }
+            </nav>
+        }
+    </section>
+</div>

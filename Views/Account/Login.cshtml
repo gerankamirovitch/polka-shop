@@ -1,0 +1,28 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Вход";
+}
+<div class="auth">
+    <div class="auth-card card">
+        <h1>С возвращением</h1>
+        <p class="muted">Войдите, чтобы оформлять заказы и видеть их историю.</p>
+
+        <form method="post" asp-action="Login" asp-route-returnUrl="@(ViewBag.ReturnUrl as string)" class="form">
+            <div asp-validation-summary="ModelOnly" class="validation"></div>
+
+            <label asp-for="Email"></label>
+            <input asp-for="Email" type="email" autocomplete="username" autofocus />
+            <span asp-validation-for="Email" class="field-error"></span>
+
+            <label asp-for="Password"></label>
+            <input asp-for="Password" autocomplete="current-password" />
+            <span asp-validation-for="Password" class="field-error"></span>
+
+            <label class="check"><input asp-for="RememberMe" /> Запомнить меня</label>
+
+            <button type="submit" class="btn btn-block">Войти</button>
+        </form>
+
+        <p class="auth-switch">Нет аккаунта? <a asp-action="Register">Зарегистрироваться</a></p>
+    </div>
+</div>

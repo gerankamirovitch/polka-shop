@@ -1,0 +1,9 @@
+@{
+    ViewData["Title"] = "Ошибка";
+}
+<div class="status-page">
+    <div class="status-code">500</div>
+    <h1>Произошла ошибка при обработке запроса</h1>
+    <p class="muted small">Код запроса: @ViewBag.RequestId</p>
+    <a asp-area="" asp-controller="Home" asp-action="Index" class="btn">На главную</a>
+</div>

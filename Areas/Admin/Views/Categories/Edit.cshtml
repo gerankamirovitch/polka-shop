@@ -1,0 +1,16 @@
+@model Category
+@{
+    ViewData["Title"] = "Категория";
+}
+<div class="page-head">
+    <h1>Переименовать категорию</h1>
+    <a asp-action="Index" class="btn btn-ghost btn-sm">← К списку</a>
+</div>
+<form method="post" asp-action="Edit" asp-route-id="@Model.Id" class="card form narrow">
+    <div asp-validation-summary="ModelOnly" class="validation"></div>
+    <input type="hidden" asp-for="Id" />
+    <label asp-for="Name"></label>
+    <input asp-for="Name" />
+    <span asp-validation-for="Name" class="field-error"></span>
+    <button type="submit" class="btn">Сохранить</button>
+</form>

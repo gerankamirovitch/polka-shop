@@ -1,0 +1,56 @@
+@model Order
+@{
+    ViewData["Title"] = $"Заказ №{Model.Id}";
+}
+<div class="page-head">
+    <h1>Заказ №@(Model.Id) <span class="badge @Fmt.StatusCss(Model.Status)">@Fmt.Status(Model.Status)</span></h1>
+    <a asp-action="Index" class="btn btn-ghost btn-sm">← Все заказы</a>
+</div>
+
+<div class="two-col">
+    <div class="table-wrap card">
+        <table class="table">
+            <thead><tr><th>Товар</th><th>Цена</th><th>Кол-во</th><th>Сумма</th></tr></thead>
+            <tbody>
+                @foreach (var i in Model.Items)
+                {
+                    <tr>
+                        <td>
+                            @if (i.ProductId != null)
+                            {
+                                <a asp-controller="Home" asp-action="Details" asp-route-id="@i.ProductId">@i.ProductName</a>
+                            }
+                            else
+                            {
+                                @i.ProductName
+                            }
+                        </td>
+                        <td>@Fmt.Price(i.Price)</td>
+                        <td>@i.Quantity</td>
+                        <td>@Fmt.Price(i.Price * i.Quantity)</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot><tr><td colspan="3">Итого</td><td><strong>@Fmt.Price(Model.Total)</strong></td></tr></tfoot>
+        </table>
+    </div>
+
+    <aside class="card side-info">
+        <h4>Доставка</h4>
+        <dl>
+            <dt>Дата заказа</dt><dd>@Fmt.Date(Model.CreatedAt)</dd>
+            <dt>Адрес</dt><dd>@Model.Address</dd>
+            <dt>Телефон</dt><dd>@Model.Phone</dd>
+            @if (!string.IsNullOrWhiteSpace(Model.Comment))
+            {
+                <dt>Комментарий</dt><dd>@Model.Comment</dd>
+            }
+        </dl>
+        @if (Model.Status == OrderStatus.New)
+        {
+            <form method="post" asp-action="Cancel" asp-route-id="@Model.Id" onsubmit="return confirm('Отменить заказ?')">
+                <button type="submit" class="btn btn-ghost btn-danger btn-block">Отменить заказ</button>
+            </form>
+        }
+    </aside>
+</div>

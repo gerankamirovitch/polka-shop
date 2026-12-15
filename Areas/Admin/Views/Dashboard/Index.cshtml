@@ -1,0 +1,77 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Админ-панель";
+}
+<div class="page-head">
+    <h1>Обзор магазина</h1>
+    <a asp-controller="Products" asp-action="Create" class="btn">+ Добавить товар</a>
+</div>
+
+<div class="stats">
+    <a class="stat card" asp-controller="Products" asp-action="Index">
+        <span class="stat-label">Товары</span>
+        <span class="stat-value">@Model.ProductsCount</span>
+        <span class="muted small">на витрине: @Model.ActiveProductsCount</span>
+    </a>
+    <a class="stat card" asp-controller="Categories" asp-action="Index">
+        <span class="stat-label">Категории</span>
+        <span class="stat-value">@Model.CategoriesCount</span>
+    </a>
+    <a class="stat card" asp-controller="Users" asp-action="Index">
+        <span class="stat-label">Пользователи</span>
+        <span class="stat-value">@Model.UsersCount</span>
+    </a>
+    <a class="stat card" asp-controller="Orders" asp-action="Index">
+        <span class="stat-label">Заказы</span>
+        <span class="stat-value">@Model.OrdersCount</span>
+        <span class="muted small">новых: @Model.NewOrdersCount</span>
+    </a>
+    <div class="stat card stat-accent">
+        <span class="stat-label">Выручка</span>
+        <span class="stat-value">@Fmt.Price(Model.Revenue)</span>
+        <span class="small">без отменённых заказов</span>
+    </div>
+</div>
+
+<div class="two-col even">
+    <div class="card">
+        <h4>Последние заказы</h4>
+        @if (Model.LastOrders.Count == 0)
+        {
+            <p class="muted">Заказов пока нет.</p>
+        }
+        else
+        {
+            <table class="table">
+                @foreach (var o in Model.LastOrders)
+                {
+                    <tr>
+                        <td><a asp-controller="Orders" asp-action="Details" asp-route-id="@o.Id">№@(o.Id)</a></td>
+                        <td class="small">@o.User?.Email</td>
+                        <td>@Fmt.Price(o.Total)</td>
+                        <td><span class="badge @Fmt.StatusCss(o.Status)">@Fmt.Status(o.Status)</span></td>
+                    </tr>
+                }
+            </table>
+        }
+    </div>
+    <div class="card">
+        <h4>Заканчиваются на складе</h4>
+        @if (Model.LowStock.Count == 0)
+        {
+            <p class="muted">Всего достаточно.</p>
+        }
+        else
+        {
+            <table class="table">
+                @foreach (var p in Model.LowStock)
+                {
+                    <tr>
+                        <td><a asp-controller="Products" asp-action="Edit" asp-route-id="@p.Id">@p.Name</a></td>
+                        <td class="@(p.Stock == 0 ? "stock-no" : "")">@p.Stock шт.</td>
+                    </tr>
+                }
+            </table>
+        }
+    </div>
+</div>

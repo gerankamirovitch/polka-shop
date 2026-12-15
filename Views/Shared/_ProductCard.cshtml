@@ -1,0 +1,27 @@
+@model Product
+<article class="card product-card">
+    <a asp-area="" asp-controller="Home" asp-action="Details" asp-route-id="@Model.Id" class="product-link">
+        <partial name="_ProductImage" model="Model" />
+        <div class="product-body">
+            @if (Model.Category != null)
+            {
+                <span class="eyebrow">@Model.Category.Name</span>
+            }
+            <h3>@Model.Name</h3>
+        </div>
+    </a>
+    <div class="product-foot">
+        <span class="price">@Fmt.Price(Model.Price)</span>
+        @if (Model.Stock > 0)
+        {
+            <form method="post" asp-area="" asp-controller="Cart" asp-action="Add" asp-route-id="@Model.Id">
+                <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                <button type="submit" class="btn btn-sm">В корзину</button>
+            </form>
+        }
+        else
+        {
+            <span class="muted small">Нет в наличии</span>
+        }
+    </div>
+</article>

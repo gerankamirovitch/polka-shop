@@ -1,0 +1,15 @@
+@model ProductEditViewModel
+@{
+    ViewData["Title"] = "Редактирование товара";
+}
+<div class="page-head">
+    <h1>@Model.Name</h1>
+    <a asp-action="Index" class="btn btn-ghost btn-sm">← К списку</a>
+</div>
+<form method="post" asp-action="Edit" asp-route-id="@Model.Id" enctype="multipart/form-data">
+    <partial name="_Form" model="Model" />
+    <div class="form-actions">
+        <button type="submit" class="btn">Сохранить</button>
+        <a asp-action="Index" class="btn btn-ghost">Отмена</a>
+    </div>
+</form>
